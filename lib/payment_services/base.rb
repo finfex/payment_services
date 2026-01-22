@@ -6,7 +6,7 @@ module PaymentServices
   # Базовый класс для платежного сервиса. Описывает подсервисы и хранит конфигурацию
   #
   class Base
-    SUBSERVICES = %i[invoicer importer payout_adapter].freeze
+    SUBSERVICES = %i[invoicer importer payout_adapter client crypto_invoice crypto_payout fiat_invoice fiat_payout wallet p2p_bank_resolver].freeze
 
     # Реестр подсервисов
     class Registry
@@ -25,6 +25,10 @@ module PaymentServices
 
       def registry
         @registry ||= Registry.new
+      end
+
+      def payout_contains_fee?
+        false
       end
     end
   end

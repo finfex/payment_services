@@ -32,6 +32,7 @@ class PaymentServices::AliKassa
 
     def invoice_form_data
       pay_way = order.income_payment_system.payway
+
       invoice_params = {
         merchantUuid: order.income_wallet.merchant_id,
         orderId: order.public_id,
@@ -40,7 +41,9 @@ class PaymentServices::AliKassa
         desc: I18n.t('payment_systems.default_product', order_id: order.public_id),
         lifetime: ALIKASSA_TIME_LIMIT,
         payWayVia: pay_way&.upcase_first,
-        customerEmail: order.user.try(:email)
+        customerEmail: order.user.try(:email),
+        urlSuccess: order.success_redirect,
+        urlFail: order.failed_redirect
       }
       invoice_params = assign_additional_params(invoice_params: invoice_params, pay_way: pay_way)
       invoice_params[:sign] = calculate_signature(invoice_params)
@@ -73,7 +76,7 @@ class PaymentServices::AliKassa
 
     def calculate_signature(params)
       sign_string = params.sort_by { |k, _v| k }.map(&:last).join(':')
-      sign_string += ":#{order.income_wallet.api_key}"
+      sign_string += ":#{api_key}"
       Digest::MD5.base64digest(sign_string)
     end
 

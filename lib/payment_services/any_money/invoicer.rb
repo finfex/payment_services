@@ -24,7 +24,10 @@ class PaymentServices::AnyMoney
         expiry: ANYMONEY_TIME_LIMIT,
         payway: payway,
         callback_url: order.income_payment_system.callback_url,
-        client_email: order.user&.email
+        client_email: order.user&.email,
+        merchant_payfee: order.income_payment_system.transfer_comission_payer_shop? ? "1" : "0",
+        return_url: order.success_redirect,
+        return_url_fail: order.failed_redirect
       }
       {
         url: ANYMONEY_PAYMENT_FORM_URL,
@@ -37,7 +40,7 @@ class PaymentServices::AnyMoney
 
     def build_signature(params)
       sign_string = params.sort_by { |k, _v| k }.map(&:last).join.downcase
-      OpenSSL::HMAC.hexdigest('SHA512', order.income_wallet.api_key, sign_string)
+      OpenSSL::HMAC.hexdigest('SHA512', api_key, sign_string)
     end
 
     private

@@ -18,7 +18,6 @@ class PaymentServices::QIWI
 
     private
 
-    # rubocop:disable Lint/UnusedMethodArgument
     def make_payout(amount:, payment_card_details:, transaction_id:, destination_account:)
       # rubocop:enable Lint/UnusedMethodArgument
 
@@ -30,7 +29,7 @@ class PaymentServices::QIWI
     end
 
     def client
-      @client ||= Client.new phone: wallet.qiwi_phone, token: wallet.api_key
+      @client ||= Client.new phone: wallet.qiwi_phone, token: api_key
     end
   end
 end

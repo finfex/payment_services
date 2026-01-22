@@ -4,9 +4,9 @@
 
 require_relative 'payment_client'
 
-class PaymentServices::RBK
-  class Payment < ApplicationRecord
-    include Workflow
+class PaymentServices::Rbk
+  class Payment < PaymentServices::ApplicationRecord
+    include WorkflowActiverecord
     self.table_name = 'rbk_money_payments'
 
     scope :ordered, -> { order(id: :desc) }
@@ -16,7 +16,7 @@ class PaymentServices::RBK
     validates :amount_in_cents, :rbk_id, :state, presence: true
 
     belongs_to :invoice,
-               class_name: 'PaymentServices::RBK::Invoice',
+               class_name: 'PaymentServices::Rbk::Invoice',
                foreign_key: :rbk_money_invoice_id
     delegate :access_token, to: :invoice
 
@@ -50,7 +50,7 @@ class PaymentServices::RBK
       elsif PaymentClient::PENDING_STATES.include?(rbk_state)
         :pending
       elsif PaymentClient::REFUND_STATES.include?(rbk_state)
-        :fefunded
+        :refunded
       else
         raise("Такого статуса не существует: #{rbk_state}")
       end
